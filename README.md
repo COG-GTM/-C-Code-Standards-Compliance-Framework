@@ -205,9 +205,11 @@ This framework solves these problems by providing:
 
 ## Quick Start
 
-### Option A: Use as GitHub Template (New Projects)
+### Option A: Fork on GitHub (New Projects)
 
-1. Click **"Use this template"** button on GitHub
+This repository is not set up as a GitHub template, so there is no **"Use this template"** button.
+
+1. Click **"Fork"** on GitHub (or copy the files into a new repository)
 2. Clone your new repository
 3. Start coding with standards already configured
 
@@ -215,15 +217,19 @@ This framework solves these problems by providing:
 
 ```bash
 # Clone this framework
-git clone https://github.com/COG-GTM/-C-C-Code-Standards-Compliance-Framework.git
+git clone https://github.com/COG-GTM/-C-Code-Standards-Compliance-Framework.git
 
 # Copy configs to your project
-cp -C-Code-Standards-Compliance-Framework/.clang-format /path/to/your/project/
-cp -C-Code-Standards-Compliance-Framework/.clang-tidy /path/to/your/project/
+# (the ./ prefix matters: the folder name starts with "-", so without it cp reads it as an option)
+cp ./-C-Code-Standards-Compliance-Framework/.clang-format /path/to/your/project/
+cp ./-C-Code-Standards-Compliance-Framework/.clang-tidy /path/to/your/project/
+
+# Copy the validation scripts (needed for ./scripts/validate.sh below)
+cp -r ./-C-Code-Standards-Compliance-Framework/scripts /path/to/your/project/
 
 # (Optional) Copy Windsurf rules
 mkdir -p /path/to/your/project/.windsurf/rules
-cp -C-Code-Standards-Compliance-Framework/windsurf/c-safety-critical-rules.md \
+cp ./-C-Code-Standards-Compliance-Framework/windsurf/c-safety-critical-rules.md \
    /path/to/your/project/.windsurf/rules/
 ```
 
@@ -231,11 +237,13 @@ cp -C-Code-Standards-Compliance-Framework/windsurf/c-safety-critical-rules.md \
 
 ```bash
 # Run from your project root
-curl -sL https://raw.githubusercontent.com/COG-GTM/-C-C-Code-Standards-Compliance-Framework/main/.clang-format -o .clang-format && \
-curl -sL https://raw.githubusercontent.com/COG-GTM/-C-C-Code-Standards-Compliance-Framework/main/.clang-tidy -o .clang-tidy
+curl -sL https://raw.githubusercontent.com/COG-GTM/-C-Code-Standards-Compliance-Framework/main/.clang-format -o .clang-format && \
+curl -sL https://raw.githubusercontent.com/COG-GTM/-C-Code-Standards-Compliance-Framework/main/.clang-tidy -o .clang-tidy
 ```
 
 ### Verify Installation
+
+Run these from your project root. They assume your sources are in `src/` and headers in `include/`; adjust the paths to your layout. `./scripts/validate.sh` needs the `scripts/` folder copied in Option B (Option C does not copy it).
 
 ```bash
 # Check formatting (reports violations)
@@ -427,7 +435,7 @@ Create `.gitlab-ci.yml`:
 
 ```yaml
 code-standards:
-  image: ubuntu:22.04
+  image: ubuntu:24.04
   before_script:
     - apt-get update && apt-get install -y clang-format clang-tidy
   script:
@@ -485,11 +493,12 @@ clangd --version
 **Ubuntu/Debian:**
 ```bash
 sudo apt-get update
-sudo apt-get install clangd-15  # or just 'clangd'
+sudo apt-get install clangd  # a versioned package such as clangd-15 installs the command as clangd-15, not clangd
 
 # Verify
 clangd --version
 ```
+Ubuntu 24.04 or later installs clangd 18. Ubuntu 22.04 and Debian 12 install clangd 14, which is older than the clang-tidy 17+ this framework needs; use LLVM 17 or later from [apt.llvm.org](https://apt.llvm.org/) there and add `/usr/lib/llvm-<version>/bin` (e.g. `/usr/lib/llvm-18/bin`) to the front of your PATH in your shell profile (e.g. `~/.bashrc`) so `clangd` is the new version; if your editor is not launched from that shell, set `clangd.path` to the full path (e.g. `/usr/lib/llvm-18/bin/clangd`) in `.vscode/settings.json` after Step 4 copies the template, since that copy resets it.
 
 **Windows:**
 1. Download LLVM from https://releases.llvm.org/
@@ -513,20 +522,22 @@ clangd --version
 git clone https://github.com/COG-GTM/-C-Code-Standards-Compliance-Framework.git
 
 # Copy the config files to your project
-cp -C-Code-Standards-Compliance-Framework/.clang-format /path/to/your/project/
-cp -C-Code-Standards-Compliance-Framework/.clang-tidy /path/to/your/project/
-cp -C-Code-Standards-Compliance-Framework/.clangd /path/to/your/project/
+# (keep the ./ prefix: the folder name starts with "-")
+cp ./-C-Code-Standards-Compliance-Framework/.clang-format /path/to/your/project/
+cp ./-C-Code-Standards-Compliance-Framework/.clang-tidy /path/to/your/project/
+cp ./-C-Code-Standards-Compliance-Framework/.clangd /path/to/your/project/
+cp ./-C-Code-Standards-Compliance-Framework/vscode-settings.json.template /path/to/your/project/
 
 # Copy the scripts
-cp -r -C-Code-Standards-Compliance-Framework/scripts /path/to/your/project/
+cp -r ./-C-Code-Standards-Compliance-Framework/scripts /path/to/your/project/
 
 # Generate compile_commands.json (required for clangd to work fully)
 cd /path/to/your/project
 ./scripts/generate-compile-commands.sh
 ```
 
-**Option B: Use this repo as a template (new projects)**
-1. Click "Use this template" on GitHub
+**Option B: Fork this repo (new projects)**
+1. Click "Fork" on GitHub (the repo is not a GitHub template)
 2. Clone your new repo
 3. Run `./scripts/generate-compile-commands.sh`
 4. Start coding!
@@ -534,7 +545,7 @@ cd /path/to/your/project
 ### Step 4: Configure Your Editor Settings
 
 ```bash
-# In your project directory
+# In your project directory (vscode-settings.json.template was copied in Step 3)
 mkdir -p .vscode
 cp vscode-settings.json.template .vscode/settings.json
 ```
@@ -577,10 +588,10 @@ When using Windsurf with these rules, the AI assistant (Cascade) will:
 
 ### Setup
 
-1. Copy rules to your project:
+1. Copy rules to your project (run from your project root; replace `/path/to/` with where you cloned this framework in Quick Start Option B; in a fork of this repo, use `windsurf/c-safety-critical-rules.md` instead):
    ```bash
    mkdir -p .windsurf/rules
-   cp windsurf/c-safety-critical-rules.md .windsurf/rules/
+   cp /path/to/-C-Code-Standards-Compliance-Framework/windsurf/c-safety-critical-rules.md .windsurf/rules/
    ```
 
 2. Open your project in Windsurf
@@ -658,7 +669,7 @@ legacy_function_call();
 | Tool | Minimum Version | Purpose |
 |------|-----------------|---------|
 | clang-format | 14.0+ | Code formatting |
-| clang-tidy | 14.0+ | Static analysis |
+| clang-tidy | 17.0+ | Static analysis (older versions reject the `SystemHeaders` key in `.clang-tidy`) |
 
 ### Optional Tools
 
@@ -675,6 +686,7 @@ legacy_function_call();
 sudo apt-get update
 sudo apt-get install -y clang-format clang-tidy
 ```
+This gives a new enough clang-tidy on Ubuntu 24.04 or later (LLVM 18). Ubuntu 22.04 and Debian 12 install clang-tidy 14, which rejects this `.clang-tidy`; on those, install LLVM 17 or later from [apt.llvm.org](https://apt.llvm.org/) instead, including clang-tidy (its `llvm.sh` script needs the `all` option for that: `sudo ./llvm.sh 17 all`). Those packages install versioned commands (`clang-tidy-17`), while `scripts/validate.sh` and the editor settings call plain `clang-tidy`/`clangd`, so put them first on your PATH, e.g. add `export PATH=/usr/lib/llvm-17/bin:$PATH` (use your version number) to your shell profile (`~/.bashrc`), then open a new terminal or run `source ~/.bashrc` before running the tools.
 
 **macOS (Homebrew):**
 ```bash
@@ -736,8 +748,7 @@ MIT License - Free for use in any project, commercial or open source.
 
 ## Support
 
-- **Issues:** https://github.com/COG-GTM/-C-C-Code-Standards-Compliance-Framework/issues
-- **Discussions:** https://github.com/COG-GTM/-C-C-Code-Standards-Compliance-Framework/discussions
+- **Issues:** https://github.com/COG-GTM/-C-Code-Standards-Compliance-Framework/issues
 
 ---
 
