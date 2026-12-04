@@ -498,6 +498,7 @@ sudo apt-get install clangd  # a versioned package such as clangd-15 installs th
 # Verify
 clangd --version
 ```
+Ubuntu 24.04 or later installs clangd 18. Ubuntu 22.04 and Debian 12 install clangd 14, which is older than the clang-tidy 17+ this framework needs; use LLVM 17 or later from [apt.llvm.org](https://apt.llvm.org/) there.
 
 **Windows:**
 1. Download LLVM from https://releases.llvm.org/
@@ -587,7 +588,7 @@ When using Windsurf with these rules, the AI assistant (Cascade) will:
 
 ### Setup
 
-1. Copy rules to your project (run from your project root; replace `/path/to/` with where you cloned this framework in Quick Start Option B):
+1. Copy rules to your project (run from your project root; replace `/path/to/` with where you cloned this framework in Quick Start Option B; in a fork of this repo, use `windsurf/c-safety-critical-rules.md` instead):
    ```bash
    mkdir -p .windsurf/rules
    cp /path/to/-C-Code-Standards-Compliance-Framework/windsurf/c-safety-critical-rules.md .windsurf/rules/
@@ -685,6 +686,7 @@ legacy_function_call();
 sudo apt-get update
 sudo apt-get install -y clang-format clang-tidy
 ```
+This gives a new enough clang-tidy on Ubuntu 24.04 or later (LLVM 18). Ubuntu 22.04 and Debian 12 install clang-tidy 14, which rejects this `.clang-tidy`; on those, install LLVM 17 or later from [apt.llvm.org](https://apt.llvm.org/) instead.
 
 **macOS (Homebrew):**
 ```bash
