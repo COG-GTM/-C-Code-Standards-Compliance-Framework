@@ -498,7 +498,7 @@ sudo apt-get install clangd  # a versioned package such as clangd-15 installs th
 # Verify
 clangd --version
 ```
-Ubuntu 24.04 or later installs clangd 18. Ubuntu 22.04 and Debian 12 install clangd 14, which is older than the clang-tidy 17+ this framework needs; use LLVM 17 or later from [apt.llvm.org](https://apt.llvm.org/) there and add `/usr/lib/llvm-17/bin` to the front of your PATH so `clangd` is the new version.
+Ubuntu 24.04 or later installs clangd 18. Ubuntu 22.04 and Debian 12 install clangd 14, which is older than the clang-tidy 17+ this framework needs; use LLVM 17 or later from [apt.llvm.org](https://apt.llvm.org/) there and add `/usr/lib/llvm-<version>/bin` (e.g. `/usr/lib/llvm-18/bin`) to the front of your PATH in your shell profile (e.g. `~/.bashrc`) so `clangd` is the new version; if your editor is not launched from that shell, set `clangd.path` in `.vscode/settings.json` to the full path instead.
 
 **Windows:**
 1. Download LLVM from https://releases.llvm.org/
@@ -686,7 +686,7 @@ legacy_function_call();
 sudo apt-get update
 sudo apt-get install -y clang-format clang-tidy
 ```
-This gives a new enough clang-tidy on Ubuntu 24.04 or later (LLVM 18). Ubuntu 22.04 and Debian 12 install clang-tidy 14, which rejects this `.clang-tidy`; on those, install LLVM 17 or later from [apt.llvm.org](https://apt.llvm.org/) instead. Those packages install versioned commands (`clang-tidy-17`), while `scripts/validate.sh` and the editor settings call plain `clang-tidy`/`clangd`, so put them first on your PATH: `export PATH=/usr/lib/llvm-17/bin:$PATH` (use your version number).
+This gives a new enough clang-tidy on Ubuntu 24.04 or later (LLVM 18). Ubuntu 22.04 and Debian 12 install clang-tidy 14, which rejects this `.clang-tidy`; on those, install LLVM 17 or later from [apt.llvm.org](https://apt.llvm.org/) instead. Those packages install versioned commands (`clang-tidy-17`), while `scripts/validate.sh` and the editor settings call plain `clang-tidy`/`clangd`, so put them first on your PATH, e.g. add `export PATH=/usr/lib/llvm-17/bin:$PATH` (use your version number) to your shell profile (`~/.bashrc`).
 
 **macOS (Homebrew):**
 ```bash
