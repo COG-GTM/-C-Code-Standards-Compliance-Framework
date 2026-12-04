@@ -686,7 +686,7 @@ legacy_function_call();
 sudo apt-get update
 sudo apt-get install -y clang-format clang-tidy
 ```
-This gives a new enough clang-tidy on Ubuntu 24.04 or later (LLVM 18). Ubuntu 22.04 and Debian 12 install clang-tidy 14, which rejects this `.clang-tidy`; on those, install LLVM 17 or later from [apt.llvm.org](https://apt.llvm.org/) instead. Those packages install versioned commands (`clang-tidy-17`), while `scripts/validate.sh` and the editor settings call plain `clang-tidy`/`clangd`, so put them first on your PATH, e.g. add `export PATH=/usr/lib/llvm-17/bin:$PATH` (use your version number) to your shell profile (`~/.bashrc`), then open a new terminal or run `source ~/.bashrc` before running the tools.
+This gives a new enough clang-tidy on Ubuntu 24.04 or later (LLVM 18). Ubuntu 22.04 and Debian 12 install clang-tidy 14, which rejects this `.clang-tidy`; on those, install LLVM 17 or later from [apt.llvm.org](https://apt.llvm.org/) instead, including clang-tidy (its `llvm.sh` script needs the `all` option for that: `sudo ./llvm.sh 17 all`). Those packages install versioned commands (`clang-tidy-17`), while `scripts/validate.sh` and the editor settings call plain `clang-tidy`/`clangd`, so put them first on your PATH, e.g. add `export PATH=/usr/lib/llvm-17/bin:$PATH` (use your version number) to your shell profile (`~/.bashrc`), then open a new terminal or run `source ~/.bashrc` before running the tools.
 
 **macOS (Homebrew):**
 ```bash
