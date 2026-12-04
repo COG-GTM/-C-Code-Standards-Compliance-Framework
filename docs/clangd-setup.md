@@ -38,8 +38,7 @@ export PATH="/opt/homebrew/opt/llvm/bin:$PATH"
 ```bash
 sudo apt-get update
 sudo apt-get install clangd
-# Or for latest version:
-sudo apt-get install clangd-15
+# A versioned package (e.g. clangd-15) installs the command as clangd-15, not clangd
 ```
 
 **Windows:**
@@ -102,7 +101,7 @@ Create `compile_commands.json` in your project root:
 
 ### Step 4: Configure Windsurf/VSCode
 
-**Option A: Copy the template**
+**Option A: Copy the template** (from your project root, after copying `vscode-settings.json.template` from this framework)
 ```bash
 mkdir -p .vscode
 cp vscode-settings.json.template .vscode/settings.json
