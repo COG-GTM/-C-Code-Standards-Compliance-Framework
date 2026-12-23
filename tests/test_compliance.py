@@ -13,9 +13,9 @@ Requirements:
 Run: pytest tests/test_compliance.py -v
 """
 
-import fnmatch
 import json
 import os
+import re
 import subprocess
 import shutil
 from pathlib import Path
@@ -250,6 +250,12 @@ class TestSeverityMapping:
 # Critical Enforcement Tests
 # =============================================================================
 
+def tidy_glob_matches(pattern: str, check: str) -> bool:
+    """Match like clang-tidy: only '*' is a wildcard, everything else is literal."""
+    regex = ".*".join(re.escape(part) for part in pattern.split("*"))
+    return re.fullmatch(regex, check) is not None
+
+
 def glob_list_matches(globs: str, check: str) -> bool:
     """Evaluate a clang-tidy comma-separated glob list; later globs win."""
     matched = False
@@ -257,7 +263,7 @@ def glob_list_matches(globs: str, check: str) -> bool:
         if not pattern:
             continue
         negative = pattern.startswith("-")
-        if fnmatch.fnmatchcase(check, pattern.lstrip("-")):
+        if tidy_glob_matches(pattern.lstrip("-"), check):
             matched = not negative
     return matched
 
@@ -308,7 +314,8 @@ class TestCriticalEnforcement:
         assert not unknown, f"Unknown Critical checks: {unknown}"
 
         error_globs = [g.strip() for g in tidy_config["WarningsAsErrors"].split(",") if g.strip()]
-        dead = [g for g in error_globs if not fnmatch.filter(available, g.lstrip("-"))]
+        dead = [g for g in error_globs
+                if not any(tidy_glob_matches(g.lstrip("-"), c) for c in available)]
         assert not dead, f"WarningsAsErrors entries match no clang-tidy check: {dead}"
 
     @requires_clang_tidy
