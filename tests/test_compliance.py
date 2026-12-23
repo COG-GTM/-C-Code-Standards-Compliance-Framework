@@ -13,7 +13,9 @@ Requirements:
 Run: pytest tests/test_compliance.py -v
 """
 
+import json
 import os
+import re
 import subprocess
 import shutil
 from pathlib import Path
@@ -242,6 +244,104 @@ class TestSeverityMapping:
         # At least one rule should be Rule 2x
         has_rule_20s = any("Rule 2" in r for r in rule_ids)
         assert has_rule_20s, "Expected critical rules to start at Rule 20"
+
+
+# =============================================================================
+# Critical Enforcement Tests
+# =============================================================================
+
+def tidy_glob_matches(pattern: str, check: str) -> bool:
+    """Match like clang-tidy: only '*' is a wildcard, everything else is literal."""
+    regex = ".*".join(re.escape(part) for part in pattern.split("*"))
+    return re.fullmatch(regex, check) is not None
+
+
+def glob_list_matches(globs: str, check: str) -> bool:
+    """Evaluate a clang-tidy comma-separated glob list; later globs win."""
+    matched = False
+    for pattern in (g.strip() for g in globs.split(",")):
+        if not pattern:
+            continue
+        negative = pattern.startswith("-")
+        if tidy_glob_matches(pattern.lstrip("-"), check):
+            matched = not negative
+    return matched
+
+
+class TestCriticalEnforcement:
+    """Every Critical check in rule-severity-mapping.yaml must block the gate."""
+
+    @pytest.fixture
+    def yaml(self):
+        try:
+            import yaml
+        except ImportError:
+            pytest.skip("PyYAML not installed")
+        return yaml
+
+    @pytest.fixture
+    def critical_checks(self, yaml):
+        with open(PROJECT_ROOT / "rule-severity-mapping.yaml") as f:
+            mapping = yaml.safe_load(f)
+        critical = mapping["severity_levels"]["critical"]
+        return sorted({c for rule in critical["rules"] for c in rule["checks"]})
+
+    @pytest.fixture
+    def tidy_config(self, yaml):
+        with open(PROJECT_ROOT / ".clang-tidy") as f:
+            return yaml.safe_load(f)
+
+    def test_critical_checks_are_warnings_as_errors(self, critical_checks, tidy_config):
+        """Critical checks must be enabled and listed in WarningsAsErrors."""
+        not_enabled = [c for c in critical_checks
+                       if not glob_list_matches(tidy_config["Checks"], c)]
+        not_errors = [c for c in critical_checks
+                      if not glob_list_matches(tidy_config["WarningsAsErrors"], c)]
+        assert not not_enabled, f"Critical checks not enabled in .clang-tidy: {not_enabled}"
+        assert not not_errors, f"Critical checks missing from WarningsAsErrors: {not_errors}"
+
+    @requires_clang_tidy
+    def test_critical_and_error_checks_exist(self, critical_checks, tidy_config, tmp_path):
+        """Critical and WarningsAsErrors entries must name real clang-tidy checks."""
+        result = subprocess.run(
+            ["clang-tidy", "--list-checks", "--checks=*"],
+            capture_output=True, text=True, cwd=tmp_path,
+        )
+        available = {line.strip() for line in result.stdout.splitlines()[1:] if line.strip()}
+        assert available, result.stderr
+
+        unknown = [c for c in critical_checks if c not in available]
+        assert not unknown, f"Unknown Critical checks: {unknown}"
+
+        error_globs = [g.strip() for g in tidy_config["WarningsAsErrors"].split(",") if g.strip()]
+        dead = [g for g in error_globs
+                if not any(tidy_glob_matches(g.lstrip("-"), c) for c in available)]
+        assert not dead, f"WarningsAsErrors entries match no clang-tidy check: {dead}"
+
+    @requires_clang_tidy
+    @pytest.mark.parametrize("check, source", [
+        ("cert-env33-c",
+         "#include <stdlib.h>\nint run_cmd(const char *cmd) { return system(cmd); }\n"),
+        ("cert-msc30-c",
+         "#include <stdlib.h>\nint roll(void) { return rand(); }\n"),
+        ("clang-analyzer-core.StackAddressEscape",
+         "int *escape(void) { int local = 0; int *p = &local; return p; }\n"),
+    ])
+    def test_critical_violation_is_error(self, tidy_config, tmp_path, check, source):
+        """A Critical violation must be reported as an error, not a warning."""
+        src = tmp_path / "critical.c"
+        src.write_text(source)
+        config = json.dumps({
+            "Checks": tidy_config["Checks"],
+            "WarningsAsErrors": tidy_config["WarningsAsErrors"],
+        })
+        result = subprocess.run(
+            ["clang-tidy", f"--config={config}", str(src), "--", "-std=c11"],
+            capture_output=True, text=True, cwd=tmp_path,
+        )
+        output = result.stdout + result.stderr
+        assert any("error:" in line and check in line for line in output.splitlines()), output
+        assert result.returncode != 0
 
 
 # =============================================================================

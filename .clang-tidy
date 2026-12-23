@@ -39,18 +39,29 @@ Checks: >
 # CRITICAL CHECKS - Treated as errors (will cause non-zero exit code)
 # =============================================================================
 # These checks map to Critical severity rules and should block merges
+# Must cover every check in the critical section of rule-severity-mapping.yaml
+# (enforced by tests/test_compliance.py::TestCriticalEnforcement)
 WarningsAsErrors: >
   bugprone-unused-return-value,
+  bugprone-not-null-terminated-result,
+  bugprone-stringview-nullptr,
   clang-analyzer-core.NullDereference,
+  clang-analyzer-core.NonNullParamChecker,
+  clang-analyzer-core.StackAddressEscape,
+  clang-analyzer-core.UndefinedBinaryOperatorResult,
   clang-analyzer-core.uninitialized.*,
+  clang-analyzer-cplusplus.NewDelete,
+  clang-analyzer-cplusplus.NewDeleteLeaks,
   clang-analyzer-unix.Malloc,
   clang-analyzer-unix.MallocSizeof,
   clang-analyzer-unix.MismatchedDeallocator,
   clang-analyzer-security.*,
+  cert-env33-c,
   cert-err33-c,
   cert-err34-c,
+  cert-msc30-c,
+  cert-msc50-cpp,
   bugprone-use-after-move,
-  bugprone-double-free,
   bugprone-sizeof-expression,
   bugprone-string-literal-with-embedded-nul
 
