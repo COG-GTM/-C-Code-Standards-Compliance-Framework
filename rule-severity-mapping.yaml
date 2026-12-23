@@ -8,6 +8,11 @@
 #   - major: Requires review, should fix before release (potential bugs)
 #   - minor: Style/preference, fix when convenient (maintainability)
 #
+# Enforcement:
+#   - Critical checks block the gate only through WarningsAsErrors in
+#     .clang-tidy. Every check listed under "critical" must also be covered
+#     there; tests/test_compliance.py fails if the two drift apart.
+#
 # Usage:
 #   - CI/CD can parse this file to determine pass/fail criteria
 #   - Windsurf rules reference these rule IDs
@@ -78,7 +83,7 @@ severity_levels:
         rationale: "Use-after-free is a critical security vulnerability (CWE-416)"
         checks:
           - bugprone-use-after-move
-          - bugprone-double-free
+          - clang-analyzer-unix.Malloc
           - clang-analyzer-core.StackAddressEscape
         examples:
           bad: "free(ptr); printf(\"%s\", ptr);"

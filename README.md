@@ -612,6 +612,8 @@ Cascade: I found 2 issues:
 
 Edit `rule-severity-mapping.yaml` to change which checks are Critical, Major, or Minor.
 
+`rule-severity-mapping.yaml` is documentation; the gate is enforced by `WarningsAsErrors` in `.clang-tidy`. When you add a Critical check, also add it to `WarningsAsErrors`, otherwise it is reported as a warning and `validate.sh` still exits 0. `pytest tests/test_compliance.py` fails if a Critical check is missing from `WarningsAsErrors` or is not a valid clang-tidy check.
+
 ### Adding/Removing Checks
 
 Edit `.clang-tidy`:

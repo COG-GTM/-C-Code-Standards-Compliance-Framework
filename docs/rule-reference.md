@@ -170,7 +170,7 @@ cleanup:
 ### Rule 24: Prevent Use-After-Free
 
 **Severity:** 🔴 Critical  
-**clang-tidy checks:** `bugprone-use-after-move`, `bugprone-double-free`
+**clang-tidy checks:** `bugprone-use-after-move`, `clang-analyzer-unix.Malloc`, `clang-analyzer-core.StackAddressEscape`
 
 #### Description
 Never access memory after it has been freed. Set pointers to NULL after free.
